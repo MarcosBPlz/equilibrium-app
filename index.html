@@ -185,6 +185,8 @@ main{padding:28px 24px 110px;max-width:808px;width:100%;margin:0 auto;display:fl
 .sheet-b{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .sheet-b>*{flex-shrink:0}
 #sheetFoot.foot-ic .btn{flex-direction:column;gap:3px;padding:8px 6px;min-height:58px;font-size:.85rem}
+#sheetFoot.foot-ic{flex-wrap:nowrap}
+#sheetFoot.foot-ic .btn{flex:1 1 0;min-width:0}
 .sheet-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 
 .search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
@@ -764,7 +766,7 @@ main #p-agora{max-width:520px;margin:0 auto;width:100%}
           <div class="ag-bola" id="agBola">
             <button class="ag-half cima" id="agFoto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Registre por foto</b><span>Código ou prato</span></button>
             <div class="ag-div"></div>
-            <button class="ag-half baixo" id="agTexto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><b>Registre por texto</b><span>Escreva o que comeu</span></button>
+            <button class="ag-half baixo" id="agTexto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>Fale ou digite</b><span>Conte o que comeu</span></button>
           </div>
           <button class="ag-ref" id="agRef" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="agRefTxt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
@@ -915,7 +917,7 @@ main #p-agora{max-width:520px;margin:0 auto;width:100%}
     <div class="ag-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="agRefNome"></span></div>
   </div>
 </div>
-<div class="ag-ov" id="agTxt" hidden role="dialog" aria-modal="true" aria-label="Registrar por texto" style="flex-direction:column">
+<div class="ag-ov" id="agTxt" hidden role="dialog" aria-modal="true" aria-label="Fale ou digite o que comeu" style="flex-direction:column">
   <div class="ag-txb"><div class="ag-txc ag-fade">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button class="ag-x" id="agTxtX" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -1001,7 +1003,7 @@ const OBJ = {
 
 /* ---------- biblioteca remota: atualiza TACO e redes sem nova versão do app ---------- */
 const BIB_URL = "https://marcosbplz.github.io/equilibrium-app/";
-const BIB_EMBUTIDA = "2026-11-23T19:17:02Z";
+const BIB_EMBUTIDA = "2026-11-30T12:08:41Z";
 const BIB_BAIXADA = (() => { try { const b = JSON.parse(localStorage.getItem("equilibrium.bibRemota") || "null"); return b && b.gerado > BIB_EMBUTIDA && b.taco && Array.isArray(b.redes) ? b : null; } catch(e){ return null; } })();
 /* ---------- TACO ---------- */
 function nomeLimpo(s){ // "Arroz, tipo 1, cozido" vira "Arroz tipo 1 cozido"; vírgulas dentro de parênteses ficam
@@ -1496,9 +1498,9 @@ const UNIDADES = [
   [/^pao, trigo, forma/, [["1 fatia", 25]]]
 ];
 // líquidos: registrados em ml. Produtos com rótulo vêm por 100 ml (1 ml = 1 g); na TACO usa a densidade.
-const LIQ_SIM = /\b(leite|suco|refrigerante|bebida|agua de coco|caldo de cana|cerveja|vinho|kefir|cha|cafe|isotonico|energetico|nectar|refresco|achocolatado|iogurte liquido|agua|chopp|drink|vitamina|shake)\b/;
-const LIQ_NAO = /\bpo\b|em po|condensad|creme de leite|doce de leite|queijo|requeijao|pudim|bolo|biscoito|bolacha|\bchocolate\b|\bpao\b|farinha|torrad|moid|folha|sorvete|mousse|cereal|barra|tablete|capsula/;
-function ehLiquido(f){ if (!f) return false; if (f.liquido != null) return !!f.liquido; if (f.unid) return false; const n = norm(f.nome || ""); return LIQ_SIM.test(n.split(",")[0]) && !LIQ_NAO.test(n); } // a bebida tem que ser o alimento principal (não "canjica, com leite")
+const LIQ_SIM = /\b(leite|suco|refrigerante|bebida|agua de coco|caldo de cana|cerveja|vinho|kefir|cha|cafe|isotonico|energetico|nectar|refresco|achocolatado|iogurte liquido|agua|chopp|drink|vitamina|shake|aguardente|cachaca|vodka|whisky|licor|caipirinha|batida|smoothie|limonada|laranjada|garapa|mate|tereré|terere)\b/;
+const LIQ_NAO = /\bpo\b|em po|condensad|creme de leite|doce de leite|queijo|requeijao|pudim|bolo|biscoito|bolacha|\bchocolate\b|\bpao\b|farinha|torrad|moid|folha|sorvete|mousse|cereal|barra|tablete|capsula|mistura para|de agua doce|agua salgada|crua?\b|frit|grelhad|assad/;
+function ehLiquido(f){ if (!f) return false; if (f.liquido != null) return !!f.liquido; if (f.unid) return false; const n = norm(f.nome || ""); return LIQ_SIM.test(n.split(/,| com | ao | na | no /)[0]) && !LIQ_NAO.test(n); } // a bebida tem que ser o alimento principal (não "canjica com leite"; "café com leite" sim)
 function mlDens(f){ return f && f.tipo === "taco" ? ((densidadeDe(f.nomeTaco || f.nome) || [0, 1])[1]) : 1; }
 function densidadeDe(nome){ const n = norm(nome); return DENS.find(([re]) => re.test(n)) || null; }
 function medidasEstimadas(f){
@@ -2199,9 +2201,9 @@ function renderAddList(){
      <input class="search" id="addQ" type="search" placeholder="Buscar alimento" value="${esc(addState.q)}" aria-label="Buscar alimento">
      <div class="tabs">${tabs.map(([k, l]) => `<button class="tab" data-tab="${k}" aria-pressed="${addState.tab === k && !addState.q}">${l}</button>`).join("")}</div>
      <ul class="list" id="addList"></ul>`,
-    [["Código", () => openScanner("diario")], ["Rápida", openQuick], ["Criar", openCriar]]);
-  const IC = ['<path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/>', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', '<path d="M12 5v14M5 12h14"/>'],
-    DESC = ["Escanear código de barras", "Adição rápida de calorias e macros", "Criar alimento ou receita"];
+    [["Foto", () => fotoPrato(addState.meal)], ["Código", () => openScanner("diario")], ["Rápida", openQuick], ["Criar", openCriar]]);
+  const IC = ['<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', '<path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/>', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', '<path d="M12 5v14M5 12h14"/>'],
+    DESC = ["Fotografar o prato", "Escanear código de barras", "Adição rápida de calorias e macros", "Criar alimento ou receita"];
   $("#sheetFoot").classList.add("foot-ic");
   $("#sheetFoot").querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-label", DESC[i]); b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[i]}</svg><span>${esc(b.textContent)}</span>`; });
   const q = $("#addQ");
@@ -2220,6 +2222,7 @@ function openCriar(){
 }
 function refLinha(f){ // quantidade mostrada na lista: a porção do rótulo/sua (ex.: 1 scoop = 30 g); senão 100 g
   if (f.unid) return { g: 100, txt: "por unidade" };
+  if (ehLiquido(f)) return { g: Math.round(100 * mlDens(f) * 10) / 10, txt: "por 100 ml" }; // bebida: referência em ml, como é registrada
   const p = f.tipo !== "taco" && f.porcoes && f.porcoes[0];
   if (p && p.g > 0 && p.g !== 100) return { g: p.g, txt: `por ${fmt(p.g, p.g % 1 ? 1 : 0)} g` };
   return { g: 100, txt: "por 100 g" };
@@ -2443,7 +2446,7 @@ function openFoodDetail(id){
   }
   sheet(f.nome, `<div class="small">${sourceLabel(f)}<span class="muted">${esc(sourceText(f))}</span></div>
     <table class="nt num">${NUTRI.map(([k, nm, u]) => `<tr><td>${nm}</td><td>${fmt(f.per100[k], u === "kcal" ? 0 : 1)} ${f.per100[k] == null ? "" : u}</td></tr>`).join("")}</table>
-    <p class="small muted" style="margin:0">Valores por 100 g${f.porcoes && f.porcoes.length ? ` · medidas: ${f.porcoes.map(p => `${esc(p.nome)} = ${fmt(p.g)} g`).join(", ")}` : ""}.</p>`, acts);
+    <p class="small muted" style="margin:0">Valores por ${ehLiquido(f) ? (mlDens(f) === 1 ? "100 ml" : `100 g (≈ ${fmt(100 / mlDens(f))} ml)`) : "100 g"}${f.porcoes && f.porcoes.length ? ` · medidas: ${f.porcoes.map(p => `${esc(p.nome)} = ${fmt(p.g)} g`).join(", ")}` : ""}.</p>`, acts);
 }
 /* ---------- leitura da tabela nutricional por foto (OCR) ---------- */
 let tessP = null;
@@ -3990,15 +3993,16 @@ function abrirRapido(m){
   });
 }
 /* ---------- reconhecimento de prato por foto (Gemini via Firebase AI Logic) ---------- */
-// se um estiver fora do ar, sobrecarregado ou aposentado, tenta o próximo.
-// "pensar" controla o raciocínio interno: no padrão o 3.5-flash levava ~60 s por foto (estourava o tempo limite);
-// com "low" leva ~9 s e identifica os mesmos alimentos e gramas. ms = tempo máximo de espera de cada tentativa.
-const IA_MODELOS = [
-  { id: "gemini-3.5-flash", pensar: "low", ms: 30000 },
-  { id: "gemini-3.8-flash", pensar: "low", ms: 30000 },
-  { id: "gemini-flash-lite-latest", pensar: "minimal", ms: 35000 }
-];
-const IA_TEMPO_TOTAL = 75000; // não deixa o usuário esperando mais que isso no total
+// Medição real (30/11/2026): o gemini-3.5-flash oscila entre 2 s e mais de 2 min para o mesmo pedido (fila do Google);
+// o 3.8-flash vivia devolvendo "sobrecarregado" depois de 20-40 s; o flash-lite responde em 1-3,5 s com os mesmos itens.
+// Por isso: começa por um modelo e, se ele não responder em poucos segundos, chama o outro em paralelo e usa o que chegar
+// primeiro. Erro (429, 5xx, JSON inválido) passa na hora para o próximo. "minimal" = sem raciocínio interno (não mudou o resultado).
+const IA_MODELOS = {
+  foto:  [{ id: "gemini-3.5-flash", pensar: "minimal" }, { id: "gemini-flash-lite-latest", pensar: "minimal" }], // 3.5 separa melhor molhos e acompanhamentos
+  texto: [{ id: "gemini-flash-lite-latest", pensar: "minimal" }, { id: "gemini-3.5-flash", pensar: "minimal" }]
+};
+const IA_REFORCO_MS = { foto: 7000, texto: 4000 }; // sem resposta nesse tempo, chama o próximo modelo junto
+const IA_TEMPO_TOTAL = 30000; // não deixa o usuário esperando mais que isso no total
 const IA_PROMPT = `Você é nutricionista. Analise a foto de uma refeição e liste CADA alimento separadamente (nunca junte pratos: arroz, feijão, bife, salada e farofa são itens diferentes).
 Para cada item informe:
 - nome: nome curto em português do Brasil, como o brasileiro chama (ex.: "Arroz branco cozido", "Feijão carioca cozido", "Bife de alcatra grelhado").
@@ -4042,43 +4046,46 @@ const IA_CORRECOES_MAX = 3; // correções por análise (cada uma é uma chamada
 async function iaCorrigirItens(atuais, correcao, foto){
   const parts = [{ text: IA_PROMPT_CORRIGIR + JSON.stringify({ itens: atuais }) + "\n\nCorreção: " + String(correcao).slice(0, 200) }];
   if (foto) { const img = await reduzirFoto(foto, 768); parts.push({ inlineData: { mimeType: "image/jpeg", data: img.split(",")[1] } }); }
-  return iaGerar(parts);
+  return iaGerar(parts, foto ? "foto" : "texto");
 }
 async function iaAnalisarPrato(dataUrl){
   const img = await reduzirFoto(dataUrl, 1024);
-  return iaGerar([{ text: IA_PROMPT }, { inlineData: { mimeType: "image/jpeg", data: img.split(",")[1] } }]);
+  return iaGerar([{ text: IA_PROMPT }, { inlineData: { mimeType: "image/jpeg", data: img.split(",")[1] } }], "foto");
 }
 async function iaAnalisarTexto(frase){
-  return iaGerar([{ text: IA_PROMPT_TEXTO + String(frase).slice(0, 400) }]);
+  return iaGerar([{ text: IA_PROMPT_TEXTO + String(frase).slice(0, 400) }], "texto");
 }
-async function iaGerar(parts){
+async function iaGerar(parts, tipo){
   if (navigator.onLine === false) throw new Error("sem conexão");
-  const inicio = Date.now();
-  let r = null, demorou = false, ultimoErro = null;
-  for (const modelo of IA_MODELOS) {
-    const resta = IA_TEMPO_TOTAL - (Date.now() - inicio);
-    if (resta < 8000) break; // sem tempo para outra tentativa
+  const modelos = IA_MODELOS[tipo] || IA_MODELOS.texto, reforco = IA_REFORCO_MS[tipo] || 5000, ctls = [], erros = [];
+  const tentar = async modelo => {
+    const ctl = new AbortController(); ctls.push(ctl);
     const gen = { temperature: 0.2, responseMimeType: "application/json", responseSchema: IA_SCHEMA };
     if (modelo.pensar) gen.thinkingConfig = { thinkingLevel: modelo.pensar };
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(modelo.ms, resta));
-    try {
-      r = await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${modelo.id}:generateContent`, { method: "POST", signal: ctl.signal,
-        headers: { "Content-Type": "application/json", "x-goog-api-key": FB.key },
-        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: gen }) });
-    } catch(e){ r = null; if (e && e.name === "AbortError") demorou = true; } // AbortError = estourou o tempo; outro erro = rede
-    clearTimeout(t);
-    if (r && r.ok) break;
-    if (r) ultimoErro = r.status; // 400 (configuração não aceita pelo modelo), 404, 429 ou 5xx: tenta o próximo
-  }
-  if (!r || !r.ok) {
-    if (ultimoErro === 429) throw new Error("limite");
-    if (ultimoErro >= 500) throw new Error("ocupado");
-    if (demorou) throw new Error("demorou");
-    if (ultimoErro) throw new Error("http " + ultimoErro);
-    throw new Error("sem conexão");
-  }
-  const j = await r.json(), c0 = (j.candidates || [])[0] || {}, txt = ((c0.content || {}).parts || []).map(x => x.text || "").join("") || "{}";
-  return (JSON.parse(txt).itens || []).filter(x => x && x.nome && x.gramas > 0);
+    const r = await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${modelo.id}:generateContent`, { method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": FB.key },
+      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: gen }) });
+    if (!r.ok) throw Object.assign(new Error("http " + r.status), { status: r.status });
+    const j = await r.json(), c0 = (j.candidates || [])[0] || {}, txt = ((c0.content || {}).parts || []).map(x => x.text || "").join("") || "{}";
+    return (JSON.parse(txt).itens || []).filter(x => x && x.nome && x.gramas > 0); // JSON cortado ou inválido vira erro e passa para o próximo
+  };
+  const motivo = () => { const st = erros.map(e => e && e.status).filter(Boolean);
+    if (st.includes(429)) return "limite"; if (st.some(x => x >= 500)) return "ocupado"; if (st.length) return "http " + st[0]; return "sem conexão"; };
+  return new Promise((ok, falha) => {
+    let i = 0, pendentes = 0, fim = false, reforcoT = null;
+    const encerrar = () => { fim = true; clearTimeout(reforcoT); clearTimeout(limiteT); ctls.forEach(c => c.abort()); };
+    const limiteT = setTimeout(() => { if (!fim) { encerrar(); falha(new Error("demorou")); } }, IA_TEMPO_TOTAL);
+    const proximo = () => {
+      if (fim || i >= modelos.length) return;
+      const modelo = modelos[i++]; pendentes++;
+      clearTimeout(reforcoT); reforcoT = setTimeout(proximo, reforco);
+      tentar(modelo).then(itens => { if (!fim) { encerrar(); ok(itens); } }, e => {
+        if (fim) return; pendentes--; erros.push(e);
+        if (i < modelos.length) proximo(); else if (!pendentes) { encerrar(); falha(new Error(motivo())); }
+      });
+    };
+    proximo();
+  });
 }
 const IA_LIMITE_DIA = 5; // análises por foto por usuário por dia (cota gratuita é dividida entre todos)
 function iaUsoHoje(){ const u = pref.get("iaUso", null), hoje = iso(new Date()); return u && u.d === hoje ? u.n : 0; }
@@ -4099,7 +4106,7 @@ async function analisarFoto(m, foto){
   sheet("Analisando o prato…", `<div class="scan-box" style="aspect-ratio:4/3"><img src="${foto}" alt="" style="width:100%;height:100%;object-fit:cover"></div><p class="muted" style="margin:0">Identificando os alimentos e estimando as porções. Leva alguns segundos.</p>`, []);
   let itens;
   try { itens = await iaAnalisarPrato(foto); iaContar(); }
-  catch(e){ const msg = String(e.message); return sheet("Foto do prato", `<p style="margin:0">${msg === "limite" ? "O limite gratuito de análises por foto foi atingido agora. Tente de novo em alguns minutos." : msg === "ocupado" ? "O serviço de análise do Google está sobrecarregado agora. Tente de novo em alguns minutos." : msg === "demorou" ? "A análise demorou mais que o normal e foi interrompida. Tente de novo; costuma levar menos de 15 segundos." : msg === "sem conexão" ? "Sem internet: a análise por foto precisa de conexão." : "Não consegui analisar a foto agora."}</p>${msg === "limite" ? "" : `<p class="small muted" style="margin:0">A foto continua guardada: não precisa fotografar de novo.</p>`}`, msg === "limite" ? [["Buscar manualmente", () => openAdd(m)], ["Fechar", closeSheet, "primary"]] : [["Fechar", closeSheet], ["Tentar de novo com esta foto", () => analisarFoto(m, foto), "primary"]]); }
+  catch(e){ const msg = String(e.message); return sheet("Foto do prato", `<p style="margin:0">${msg === "limite" ? "O limite gratuito de análises por foto foi atingido agora. Tente de novo em alguns minutos." : msg === "ocupado" ? "O serviço de análise do Google está sobrecarregado agora. Tente de novo em alguns minutos." : msg === "demorou" ? "A análise demorou mais que o normal e foi interrompida. Tente de novo; costuma levar poucos segundos." : msg === "sem conexão" ? "Sem internet: a análise por foto precisa de conexão." : "Não consegui analisar a foto agora."}</p>${msg === "limite" ? "" : `<p class="small muted" style="margin:0">A foto continua guardada: não precisa fotografar de novo.</p>`}`, msg === "limite" ? [["Buscar manualmente", () => openAdd(m)], ["Fechar", closeSheet, "primary"]] : [["Fechar", closeSheet], ["Tentar de novo com esta foto", () => analisarFoto(m, foto), "primary"]]); }
   if (!itens.length) return sheet("Foto do prato", `<p style="margin:0">Não identifiquei comida nessa foto. Tente de novo com o prato inteiro enquadrado e boa luz.</p>`, [["Tentar de novo", () => fotoPrato(m), "primary"], ["Fechar", closeSheet]]);
   revisarPrato(m, foto, itens);
 }
@@ -4649,7 +4656,7 @@ function renderAgora(){
   $("#agRefTxt").textContent = nm; document.querySelectorAll(".agRefNome").forEach(e => e.textContent = nm);
   $("#agRef").setAttribute("aria-label", `Refeição: ${nm}. Toque para trocar`);
   $("#agFoto").setAttribute("aria-label", `Registrar por foto ${refCom("em", agRefAtual())}`);
-  $("#agTexto").setAttribute("aria-label", `Registrar por texto ${refCom("em", agRefAtual())}`);
+  $("#agTexto").setAttribute("aria-label", `Fale ou digite o que comeu ${refCom("em", agRefAtual())}`);
   // "Último": o que entrou hoje desde a última vez que a tela foi desenhada, venha de onde vier
   const itens = []; chavesDia(dd).forEach(k => dd[k].forEach(e => itens.push([k, e])));
   const ids = new Set(itens.map(([, e]) => e.id));
